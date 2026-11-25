@@ -1,0 +1,5 @@
+runpod
+diffusers
+transformers
+accelerate
+safetensors
