@@ -25,11 +25,15 @@ You can also pass height, width, steps, and guidance scale with the prompt. Defa
 - The endpoint can only return JSON, so the image has to go back as base64 and get decoded on the other end.
 - FLUX.1-dev is a gated model. You have to accept the license on Hugging Face and set a token (HF_TOKEN) on the endpoint before it can download the model.
 
+## What I fixed
+
+- The first base image tag did not exist. The Dockerfile said runpod/pytorch:2.1.0-py3.10-cuda12.1.0, but that tag is not on Docker Hub, so the build failed twice. I changed it to 2.1.1-py3.10-cuda12.1.1, which exists, and the build went through.
+- Then no worker would start. RunPod said the latest generation GPUs need a CUDA 12.8 or higher image, and mine was CUDA 12.1. I rebuilt on runpod/pytorch:2.8.0-py3.11-cuda12.8.1, and workers came online.
+- Then the workers crashed loading the model. FLUX.1-dev is about 23GB and the worker disk is only 10GB, so the download ran out of space. I set HF_HOME to the 100GB volume the endpoint already has, so the model has room to download and stays cached there.
+
 ## Status
 
-Not tested end to end yet. The endpoint is created but the Hugging Face token is not set, so the worker cannot download the model and no image has been generated from it yet. Once the token is set, run the test script to try it.
-
-One note: the Docker image uses CUDA 12.1 and RunPod flagged that newer GPUs want CUDA 12.8 or higher, so that is something to watch if the build acts up.
+Not tested end to end yet. The Hugging Face token is set, the build works, and workers come online. But no image has been generated yet. The workers crashed while loading the model because the download ran out of disk space. I fixed that by pointing the model cache at the volume. Waiting on a retest now.
 
 ## How to test it
 
