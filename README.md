@@ -37,6 +37,8 @@ You can also pass height, width, steps, and guidance scale with the prompt. Defa
 
 Tested end to end. The endpoint generated a 1024x1024 image of a red bicycle from a text prompt in about 17 seconds. The model loads once when the worker starts and stays in memory, so requests after the first one are faster.
 
+![A red bicycle generated from the prompt "a red bicycle"](output.png)
+
 ## How to test it
 
 ```bash
