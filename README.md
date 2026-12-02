@@ -30,10 +30,12 @@ You can also pass height, width, steps, and guidance scale with the prompt. Defa
 - The first base image tag did not exist. The Dockerfile said runpod/pytorch:2.1.0-py3.10-cuda12.1.0, but that tag is not on Docker Hub, so the build failed twice. I changed it to 2.1.1-py3.10-cuda12.1.1, which exists, and the build went through.
 - Then no worker would start. RunPod said the latest generation GPUs need a CUDA 12.8 or higher image, and mine was CUDA 12.1. I rebuilt on runpod/pytorch:2.8.0-py3.11-cuda12.8.1, and workers came online.
 - Then the workers crashed loading the model. FLUX.1-dev is about 23GB and the worker disk is only 10GB, so the download ran out of space. I set HF_HOME to the 100GB volume the endpoint already has, so the model has room to download and stays cached there.
+- Then the workers crashed with a GPU error on the split-up MIG cards RunPod gave me. I switched the endpoint to a specific RTX 4090 instead, and that error went away.
+- Then the RTX 4090 ran out of memory. The model filled all 24GB and needed more. I switched to an RTX 6000 Ada with 48GB, and the model loaded fine.
 
 ## Status
 
-Not tested end to end yet. The Hugging Face token is set, the build works, and workers come online. But no image has been generated yet. The workers crashed while loading the model because the download ran out of disk space. I fixed that by pointing the model cache at the volume. Waiting on a retest now.
+Tested end to end. The endpoint generated a 1024x1024 image of a red bicycle from a text prompt in about 17 seconds. The model loads once when the worker starts and stays in memory, so requests after the first one are faster.
 
 ## How to test it
 
